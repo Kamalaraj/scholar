@@ -3,11 +3,14 @@ services:
   - type: web
     name: scholar-api
     runtime: docker
-    plan: starter # must not sleep: SSE streams and background runs need a long-lived process
+    # Free plan: sleeps after 15 min with no traffic and wakes in about a minute. A run times
+    # out after 10 min (RUN_TIMEOUT_SECONDS), so it finishes before the service can sleep.
+    # Free has no pre-deploy step: run `make migrate` against Neon before deploying a schema
+    # change. On `starter` (never sleeps), add back: preDeployCommand: alembic upgrade head
+    plan: free
     dockerfilePath: ./docker/backend.Dockerfile
     dockerContext: ./backend
     healthCheckPath: /api/v1/health
-    preDeployCommand: alembic upgrade head # release step; use the Neon DIRECT url
     autoDeploy: true
     envVars:
       - key: PORT

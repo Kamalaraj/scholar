@@ -43,8 +43,8 @@ The project is already linked (`.neon`, branch `production`).
 
 1. Render dashboard → **New → Blueprint** → connect `Kamalaraj/scholar`. Render reads `render.yaml` at the repo root and creates `scholar-api`:
    - Docker image from `docker/backend.Dockerfile`, non-root user.
-   - `starter` plan, which never sleeps (SSE streams and background runs need a long-lived process).
-   - `alembic upgrade head` as the **pre-deploy** release step, never on each request.
+   - `free` plan: sleeps after 15 minutes with no traffic and wakes in about a minute. Runs time out at 10 minutes, so they finish before the service can sleep.
+   - Migrations: the free plan has no pre-deploy step, so run `make migrate` (with `DATABASE_URL` pointing at Neon) **before** pushing a schema change. On the paid `starter` plan, add `preDeployCommand: alembic upgrade head` to `render.yaml` instead.
    - `/api/v1/health` as the health check (checks the database too).
    - `FORWARDED_ALLOW_IPS` set so the per-IP rate limit sees the real client address (audit A-018).
 2. Fill in the `sync: false` variables: `DATABASE_URL` (step 1), `GROQ_API_KEY`, `TAVILY_API_KEY`, the three `CLERK_*` values and `FRONTEND_ORIGIN` (step 2), and `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` for tracing.
