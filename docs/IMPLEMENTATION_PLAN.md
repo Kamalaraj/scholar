@@ -30,14 +30,14 @@ Do not start a phase until the previous gate passes.
 | --- | --- | --- |
 | 0 | Foundation and tooling | Done |
 | 1 | Authentication with Clerk | Done |
-| 2 | Database and Runs API | In review |
-| 3 | Agent graph core | In review |
-| 4 | Live streaming | In review |
-| 5 | Plan review (human in the loop) | In review |
-| 6 | Report and sources | In review |
-| 7 | History, run management and resilience | In review |
-| 8 | UI polish, accessibility and full system audit | In review |
-| 9 | Deployment and launch | Not started |
+| 2 | Database and Runs API | Done |
+| 3 | Agent graph core | Done |
+| 4 | Live streaming | Done |
+| 5 | Plan review (human in the loop) | Done |
+| 6 | Report and sources | Done |
+| 7 | History, run management and resilience | Done |
+| 8 | UI polish, accessibility and full system audit | Done |
+| 9 | Deployment and launch | In progress |
 
 ---
 
@@ -190,11 +190,14 @@ Exit criteria:
 
 **Goal:** a public link that works, plus a README that sells the project.
 
+Runbook: [DEPLOY.md](./DEPLOY.md).
+
 Tasks:
 - Neon Postgres 17 with pgvector; run migrations as a release step.
 - Backend on Render or Fly.io (long-lived process, not serverless). Secrets set in the host.
 - Frontend on Vercel. Clerk production instance and allowed origins. CORS only for the Vercel domain.
 - Langfuse tracing on in production. Health check wired to the host.
+- Optional: Cloudflare in front of the frontend with a Managed Challenge rule (the API stays DNS only). Steps in [DEPLOY.md](./DEPLOY.md).
 - README: demo GIF, architecture diagram, agent graph (`draw_mermaid()`), setup steps, design decisions, measured numbers (time and cost per report).
 
 Exit criteria:

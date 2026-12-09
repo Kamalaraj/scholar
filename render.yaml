@@ -12,6 +12,11 @@ services:
     envVars:
       - key: PORT
         value: "8000"
+      # Uvicorn reads the client IP from X-Forwarded-For only when the request comes from
+      # these addresses (Render's proxy, on its private network). Not "*": that would let a
+      # client spoof the header and get around the per-IP rate limit (audit A-018).
+      - key: FORWARDED_ALLOW_IPS
+        value: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
       - key: LLM_PROVIDER
         value: groq
       - key: SEARCH_PROVIDER
