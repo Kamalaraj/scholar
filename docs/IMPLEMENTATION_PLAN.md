@@ -205,4 +205,6 @@ Exit criteria:
 
 ## Out of scope for the MVP
 
-Reviewer agent, follow-up chat with pgvector, PDF upload, PDF export, public share links, scheduled research, LLM-judge evaluation. They are listed in the original plan as stretch goals and start after Phase 9.
+Reviewer agent, follow-up chat with pgvector, PDF upload, public share links, scheduled research, LLM-judge evaluation. They are listed in the original plan as stretch goals and start after Phase 9.
+
+Added early at Kamal's request: **PDF export** (`GET /runs/{id}/report.pdf`). Every report is rendered through one HTML/CSS template (`backend/app/reports/templates/`) with WeasyPrint, using the design tokens and bundled fonts. The PDF engine can only read the bundled template files, so model-written Markdown cannot make the server fetch URLs.

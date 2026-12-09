@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Download } from "lucide-react";
+import { Check, Copy, Download, FileText, Loader2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -65,6 +65,7 @@ export function ReportView({
 }: Props) {
   const api = useApi();
   const [copied, setCopied] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
   const byNum = useMemo(() => new Map(sources.map((s) => [s.citation_num, s])), [sources]);
   const valid = useMemo(() => new Set(byNum.keys()), [byNum]);
   // No rehype-raw: raw HTML in the report is never rendered. Links open safely in a new tab.
@@ -111,23 +112,39 @@ export function ReportView({
     }
   }
 
+  function save(blob: Blob, extension: "md" | "pdf") {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${
+      question
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 50) || "report"
+    }.${extension}`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function download() {
     try {
-      const url = URL.createObjectURL(new Blob([await markdown()], { type: "text/markdown" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${
-        question
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-|-$/g, "")
-          .slice(0, 50) || "report"
-      }.md`;
-      link.click();
-      URL.revokeObjectURL(url);
+      save(new Blob([await markdown()], { type: "text/markdown" }), "md");
       toast.success("Report downloaded");
     } catch {
       toast.error("Could not download the report");
+    }
+  }
+
+  async function downloadPdf() {
+    setPdfBusy(true);
+    try {
+      save(await api.reportPdf(runId), "pdf");
+      toast.success("PDF downloaded");
+    } catch {
+      toast.error("Could not create the PDF");
+    } finally {
+      setPdfBusy(false);
     }
   }
 
@@ -142,7 +159,7 @@ export function ReportView({
             {new Date(date).toLocaleDateString("en", { dateStyle: "medium" })} ·{" "}
             {depth === "deep" ? "Deep" : "Quick"} · {sources.length} sources
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" onClick={copy}>
               {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
               Copy
@@ -150,6 +167,20 @@ export function ReportView({
             <Button type="button" variant="outline" onClick={download}>
               <Download aria-hidden="true" />
               Download .md
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={downloadPdf}
+              disabled={pdfBusy}
+              aria-busy={pdfBusy}
+            >
+              {pdfBusy ? (
+                <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
+              ) : (
+                <FileText aria-hidden="true" />
+              )}
+              {pdfBusy ? "Preparing PDF…" : "Download PDF"}
             </Button>
           </div>
         </div>

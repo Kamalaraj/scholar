@@ -5,8 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ReportView } from "@/components/research/report-view";
 
 const reportMarkdown = vi.fn(async () => "# Exported\n");
-vi.mock("@/lib/api", () => ({ useApi: () => ({ reportMarkdown }) }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+const reportPdf = vi.fn(async () => new Blob(["%PDF-1.7"], { type: "application/pdf" }));
+vi.mock("@/lib/api", () => ({ useApi: () => ({ reportMarkdown, reportPdf }) }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock("sonner", () => ({ toast }));
 
 const sources = [
   {
@@ -43,7 +45,12 @@ function setup(markdown: string, findings: string[] = ["First finding [1]"]) {
   return { onHighlight, onOpen, user: userEvent.setup() };
 }
 
-beforeEach(() => reportMarkdown.mockClear());
+beforeEach(() => {
+  reportMarkdown.mockClear();
+  reportPdf.mockClear();
+  toast.success.mockClear();
+  toast.error.mockClear();
+});
 
 describe("ReportView", () => {
   it("renders citations as labelled buttons and leaves unknown numbers as text", async () => {
@@ -103,5 +110,29 @@ describe("ReportView", () => {
     await user.click(screen.getByRole("button", { name: "Download .md" }));
     expect(click).toHaveBeenCalled();
     expect(reportMarkdown).toHaveBeenCalledTimes(2);
+  });
+
+  it("downloads the PDF with a filename from the question", async () => {
+    URL.createObjectURL = vi.fn(() => "blob:pdf");
+    URL.revokeObjectURL = vi.fn();
+    let saved = "";
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      saved = this.download;
+    });
+    const { user } = setup("Body [1].");
+    await user.click(screen.getByRole("button", { name: "Download PDF" }));
+    expect(reportPdf).toHaveBeenCalledWith("run-1");
+    expect(saved).toBe("how-do-heat-pumps-work.pdf");
+    expect(toast.success).toHaveBeenCalledWith("PDF downloaded");
+    expect(screen.getByRole("button", { name: "Download PDF" })).toBeEnabled();
+  });
+
+  it("tells the user when the PDF cannot be created", async () => {
+    reportPdf.mockRejectedValueOnce(new Error("500"));
+    const { user } = setup("Body [1].");
+    await user.click(screen.getByRole("button", { name: "Download PDF" }));
+    expect(toast.error).toHaveBeenCalledWith("Could not create the PDF");
   });
 });

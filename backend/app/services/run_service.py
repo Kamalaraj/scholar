@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import json
 import re
@@ -10,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.db.models import Depth, PlanItem, Report, ResearchRun, RunEvent, RunStatus, Source
+from app.reports.pdf import render_report_pdf
 from app.schemas.run import PlanItemIn, PlanItemOut, ReportOut, RunDetail, SourceOut
 from app.services import event_bus
 
@@ -352,3 +354,14 @@ async def build_report_markdown(
     for s in detail.sources:
         parts.append(source_line(s.citation_num, s.title, s.url, s.domain))
     return "\n".join(parts) + "\n", f"{_slug(detail.question)}.md"
+
+
+async def build_report_pdf(
+    db: AsyncSession, user_id: uuid.UUID, run_id: uuid.UUID
+) -> tuple[bytes, str] | None:
+    """The report rendered through the PDF template, plus a filename. None means 404."""
+    detail = await get_run_detail(db, user_id, run_id)
+    if detail is None or detail.report is None:
+        return None
+    pdf = await asyncio.to_thread(render_report_pdf, detail)  # CPU-bound; keep the loop free
+    return pdf, f"{_slug(detail.question)}.pdf"

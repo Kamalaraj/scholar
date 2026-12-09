@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ question }}</title>
+  <meta name="author" content="Scholar">
+  <meta name="description" content="{{ mode.label }} report: {{ question }}">
+  <meta name="keywords" content="{{ mode.label }}">
+  <meta name="generator" content="Scholar">
+  <meta name="dcterms.created" content="{{ date_iso }}">
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+  {# Running header and footer: placed into the page margins by report.css. #}
+  <div class="page-header">
+    <span class="brand">{% include "logo.svg" %}<span class="brand-name">Scholar</span></span>
+    <span class="page-header-title">{{ question | truncate(95, killwords=True) }}</span>
+  </div>
+  <div class="page-footer">
+    <span class="footer-left">
+      <span class="footer-dot"></span>Scholar research report<span class="sep">·</span>{{ mode.label }}
+    </span>
+    <span class="footer-right">{{ date_long }}<span class="sep">·</span><span class="page-num"></span></span>
+  </div>
+
+  <header class="masthead">
+    <div class="brand-lockup">
+      {% include "logo.svg" %}
+      <div>
+        <p class="wordmark">Scholar</p>
+        <p class="tagline">Research report</p>
+      </div>
+    </div>
+    <div class="masthead-right">
+      <span class="mode-badge mode-{{ mode.key }}"><span class="dot"></span>{{ mode.label }}</span>
+      <span class="masthead-date">{{ date_long }}</span>
+    </div>
+  </header>
+
+  <h1 class="title">{{ question }}</h1>
+
+  <dl class="meta">
+    <div><dt>Research mode</dt><dd>{{ mode.short }} <span class="hint">· {{ mode.hint }}</span></dd></div>
+    {% if angles %}<div><dt>Angles researched</dt><dd>{{ angles }}</dd></div>{% endif %}
+    <div><dt>Sources</dt><dd>{{ sources | length }}</dd></div>
+    <div><dt>Date</dt><dd>{{ date_long }}</dd></div>
+  </dl>
+
+  {% if key_findings %}
+  <section class="findings" aria-label="Key findings">
+    <h2 class="label">Key findings</h2>
+    <ul>
+      {% for item in key_findings %}
+      <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <article class="body">
+    {{ body_html }}
+  </article>
+
+  {% if sources %}
+  <section class="sources">
+    <h2>Sources</h2>
+    <ol>
+      {% for s in sources %}
+      <li id="source-{{ s.num }}">
+        <span class="num">{{ s.num }}</span>
+        <div class="entry">
+          <p class="src-title">{% if s.url %}<a href="{{ s.url }}">{{ s.title }}</a>{% else %}{{ s.title }}{% endif %}</p>
+          <p class="src-meta">{{ s.domain }}{% if s.url %} · <span class="url">{{ s.url }}</span>{% endif %}</p>
+          {% if s.quote %}<p class="src-quote">“{{ s.quote }}”</p>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+
+  <p class="colophon">
+    {{ mode.label }} by Scholar's research agents on {{ date_long }}{% if angles %}, covering {{ angles }} angles{% endif %}.
+    Check important claims against the original sources.
+  </p>
+</body>
+</html>

@@ -163,7 +163,8 @@ Tablet: the context panel becomes a toggleable sheet. Mobile (375 px): the rail 
 
 **Stage: Writing and Report** (status `writing`, then `completed`)
 - The report appears in the canvas in reading layout as it is written, section by section.
-- Above the report: the question as the title, date, depth, number of sources, and the actions Copy and Download .md.
+- Above the report: the question as the title, date, depth, number of sources, and the actions Copy, Download .md and Download PDF.
+- The PDF uses one print template (`backend/app/reports/templates/`) in the app's current light tokens (ink on white, green `--brand`): A4; a first-page masthead with the Scholar logo mark, wordmark and "Research report", plus the research-mode badge (Quick outlined, Deep filled) and date; the question as a serif title; a meta row (research mode, angles researched, sources, date); the Key findings panel; the serif body with citations as green superscripts linked to a numbered Sources list. From page 2 a running header shows the logo mark, "Scholar" and the question over a rule; every page has a ruled footer with "Scholar research report · <mode>", the date and "Page n of N".
 - "Key findings" box at the top with 3 to 5 bullets.
 - Citations are small superscript numbers. Hover or focus highlights the matching source card in the context panel; click scrolls to it. On mobile, tap opens the source in a bottom sheet.
 

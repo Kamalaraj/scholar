@@ -25,6 +25,9 @@ dependencies = [
     "trafilatura>=2.3.1",
     "langchain-openai>=1.7.4",
     "langfuse>=3",
+    "weasyprint>=66",
+    "jinja2>=3.1",
+    "markdown-it-py>=3",
 ]
 
 [dependency-groups]
@@ -34,6 +37,7 @@ dev = [
     "pytest>=8.3.0",
     "pytest-asyncio>=0.24.0",
     "pytest-cov>=6.0.0",
+    "pypdf>=7.3.1",
 ]
 
 [tool.ruff]
@@ -49,6 +53,11 @@ python_version = "3.12"
 strict = true
 mypy_path = "."
 explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+# WeasyPrint ships no type information.
+module = ["weasyprint", "weasyprint.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

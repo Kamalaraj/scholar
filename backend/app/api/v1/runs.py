@@ -96,6 +96,23 @@ async def download_report(run_id: uuid.UUID, user: CurrentUser, db: Db) -> Respo
     )
 
 
+@router.get(
+    "/{run_id}/report.pdf",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}}, "description": "The report as a PDF"}},
+)
+async def download_report_pdf(run_id: uuid.UUID, user: CurrentUser, db: Db) -> Response:
+    built = await run_service.build_report_pdf(db, user.id, run_id)
+    if built is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Report not found")
+    pdf, filename = built
+    return Response(
+        content=pdf,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
 @router.post("/{run_id}/plan", response_model=RunOut)
 async def submit_plan(
     run_id: uuid.UUID, body: PlanAction, user: CurrentUser, db: Db, graph: Graph

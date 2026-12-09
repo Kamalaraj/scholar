@@ -68,6 +68,16 @@ export async function apiFetchText(path: string, getToken: GetToken): Promise<st
   return response.text();
 }
 
+/** Same auth as apiFetch, for binary downloads (the PDF export). */
+export async function apiFetchBlob(path: string, getToken: GetToken): Promise<Blob> {
+  const token = await getToken();
+  const headers = new Headers();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(`${API_URL}${path}`, { headers });
+  if (!response.ok) throw new ApiError(response.status, response.statusText);
+  return response.blob();
+}
+
 export function useApi() {
   const { getToken } = useAuth();
   const get = useCallback(() => getToken(), [getToken]);
@@ -85,6 +95,7 @@ export function useApi() {
         body: JSON.stringify(body),
       }),
     reportMarkdown: (id: string) => apiFetchText(`/runs/${encodeURIComponent(id)}/report.md`, get),
+    reportPdf: (id: string) => apiFetchBlob(`/runs/${encodeURIComponent(id)}/report.pdf`, get),
     cancelRun: (id: string) =>
       apiFetch<Run>(`/runs/${encodeURIComponent(id)}/cancel`, get, { method: "POST" }),
     retryRun: (id: string) =>

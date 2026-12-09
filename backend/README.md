@@ -22,6 +22,10 @@ uv run alembic upgrade head     # or: make migrate
 uv run uvicorn app.main:app --reload --port 8000   # or: make dev-backend
 ```
 
+PDF export uses WeasyPrint, which needs Pango: `brew install pango` on macOS (the app finds
+Homebrew's libraries itself), or `apt-get install libpango-1.0-0 libpangoft2-1.0-0
+libharfbuzz-subset0` on Debian/Ubuntu (the Docker image does this).
+
 - API: http://localhost:8000/api/v1
 - Interactive docs: http://localhost:8000/docs
 - Health: `GET /api/v1/health` returns `{"status":"ok","db":"ok"}`
@@ -44,6 +48,7 @@ backend/
 │   ├── schemas/        # Pydantic request/response models
 │   ├── api/v1/         # runs, stream, users, health (thin handlers)
 │   ├── services/       # run_service (status machine), run_executor, event_bus
+│   ├── reports/        # PDF export: pdf.py, templates/ (report.html + report.css), fonts/ (OFL)
 │   └── agents/
 │       ├── graph.py    # LangGraph build + AsyncPostgresSaver
 │       ├── llm.py      # get_llm("strong" | "fast"), the only place ChatGroq is created
@@ -74,6 +79,7 @@ All routes except `/health` require `Authorization: Bearer <Clerk session JWT>`.
 | POST | `/api/v1/runs/{id}/retry` | New run with the same question and plan |
 | DELETE | `/api/v1/runs/{id}` | Delete a run |
 | GET | `/api/v1/runs/{id}/report.md` | Download the report as Markdown |
+| GET | `/api/v1/runs/{id}/report.pdf` | Download the report as a PDF (one template: `app/reports/templates/`) |
 | GET | `/api/v1/runs/{id}/stream?after_seq=N` | SSE: replay from Postgres, then follow live |
 
 Other users' runs return 404, never 403.
