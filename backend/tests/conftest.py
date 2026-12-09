@@ -1,5 +1,8 @@
 import os
 
+# Tests write data: keep them on local Docker Postgres even when .env points at Neon.
+# CI and anyone running against another database set DATABASE_URL explicitly.
+os.environ.setdefault("DATABASE_URL", "postgresql+psycopg://scholar:scholar@localhost:5434/scholar")
 os.environ.setdefault("LLM_PROVIDER", "fake")
 os.environ.setdefault("SEARCH_PROVIDER", "fake")
 os.environ.setdefault("DAILY_RUN_LIMIT", "1000")

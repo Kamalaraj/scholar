@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from pydantic import field_validator
@@ -45,6 +46,17 @@ class Settings(BaseSettings):
     langfuse_base_url: str = "https://cloud.langfuse.com"
     langfuse_tracing_environment: str = "development"  # production, staging or development
     langfuse_release: str = ""
+
+    @field_validator("database_url", mode="after")
+    @classmethod
+    def _psycopg_driver(cls, value: str) -> str:
+        """Neon and most hosts give postgresql:// URLs; SQLAlchemy needs the driver named."""
+        return re.sub(r"^postgres(?:ql)?://", "postgresql+psycopg://", _unquote(value))
+
+    @property
+    def migration_database_url(self) -> str:
+        """Direct connection for Alembic: Neon's -pooler host is PgBouncer in transaction mode."""
+        return re.sub(r"-pooler(?=\.)", "", self.database_url, count=1)
 
     @field_validator(
         "groq_api_key", "groq_api_keys", "tavily_api_key", "openrouter_api_key", mode="after"
